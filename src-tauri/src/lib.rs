@@ -185,7 +185,7 @@ fn collect_disks() -> Vec<DiskInfo> {
         .collect()
 }
 
-fn collect_gpus(sys: &sysinfo::System) -> Vec<String> {
+fn collect_gpus(_sys: &sysinfo::System) -> Vec<String> {
     let mut gpus: Vec<String> = Vec::new();
     let comps = sysinfo::Components::new_with_refreshed_list();
     for c in comps.list() {
@@ -274,6 +274,7 @@ fn preflight() -> PreflightReport {
 
     let disks = collect_disks();
     let gpus = collect_gpus(&sys);
+    let _ = &sys; // keep sys alive for gpu detection on all platforms
     let firmware = detect_firmware();
     let internet = check_internet();
 
@@ -499,6 +500,10 @@ fn score_os(os: &CatalogOs, hw: &PreflightReport, use_case: &str) -> Recommendat
         }
     }
     score += os.weight;
+
+    // Incompatible distros must always rank below compatible ones (a hard requirement
+    // like RAM/disk/arch is not something a popularity weight can compensate for).
+    let score = if compatible { score } else { score - 100.0 };
 
     Recommendation { os: os.clone(), score, reasons, warnings, compatible }
 }
