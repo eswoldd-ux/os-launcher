@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/eswoldd-ux/os-launcher/catalog/schema.json",
+  "title": "os-launcher catalog",
+  "type": "object",
+  "required": ["version", "os"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "type": "integer", "minimum": 1 },
+    "updated_at": { "type": "string", "format": "date-time" },
+    "os": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/os_entry" }
+    }
+  },
+  "$defs": {
+    "os_entry": {
+      "type": "object",
+      "required": ["id", "name", "family", "description", "architectures", "requirements", "use_cases", "iso"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{1,40}$" },
+        "name": { "type": "string", "minLength": 1 },
+        "family": { "type": "string", "enum": ["debian", "ubuntu", "fedora", "arch", "alpine", "opensuse", "nixos", "other"] },
+        "description": { "type": "string", "minLength": 1 },
+        "homepage": { "type": "string", "format": "uri", "pattern": "^https://" },
+        "license": { "type": "string" },
+        "architectures": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "enum": ["x86_64", "arm64", "riscv64"] }
+        },
+        "requirements": {
+          "type": "object",
+          "required": ["min_ram_gb", "min_disk_gb"],
+          "additionalProperties": false,
+          "properties": {
+            "min_ram_gb": { "type": "number", "minimum": 0 },
+            "recommended_ram_gb": { "type": "number", "minimum": 0 },
+            "min_disk_gb": { "type": "number", "minimum": 0 },
+            "min_cpu_cores": { "type": "integer", "minimum": 1 },
+            "uefi": { "type": "string", "enum": ["required", "recommended", "optional"] },
+            "secure_boot": { "type": "string", "enum": ["required", "recommended", "optional"] }
+          }
+        },
+        "use_cases": {
+          "type": "array",
+          "items": { "type": "string", "enum": ["general", "work", "developer", "gaming", "server", "lightweight", "old-pc", "privacy"] }
+        },
+        "weight": { "type": "number", "minimum": 0, "maximum": 5 },
+        "iso": {
+          "type": "object",
+          "required": ["url", "filename", "sha256", "sha256_url"],
+          "additionalProperties": false,
+          "properties": {
+            "url": { "type": "string", "format": "uri", "pattern": "^https://" },
+            "filename": { "type": "string", "pattern": "\\.(iso|img)$" },
+            "size_bytes": { "type": "integer", "minimum": 1000000 },
+            "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+            "sha256_url": { "type": "string", "format": "uri", "pattern": "^https://" },
+            "mirrors": { "type": "array", "items": { "type": "string", "format": "uri" } }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>os-launcher</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <span class="logo">◐</span>
+        <div>
+          <h1>os-launcher</h1>
+          <p class="sub">Hardware check → OS recommendations → verified downloads</p>
+        </div>
+      </div>
+      <div class="actions">
+        <select id="use-case" title="What will you use the PC for?">
+          <option value="">Best overall</option>
+          <option value="general">General / everyday</option>
+          <option value="work">Work</option>
+          <option value="developer">Developer</option>
+          <option value="gaming">Gaming</option>
+          <option value="lightweight">Lightweight</option>
+          <option value="old-pc">Old PC</option>
+          <option value="server">Server</option>
+        </select>
+        <button id="rescan" class="primary">Re-scan</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="summary" class="cards"></section>
+
+      <section>
+        <h2>Pre-flight checks</h2>
+        <ul id="checks" class="checks"></ul>
+      </section>
+
+      <section>
+        <h2>Recommended operating systems</h2>
+        <p class="hint" id="rec-hint"></p>
+        <div id="recommendations" class="grid"></div>
+      </section>
+    </main>
+
+    <footer>
+      <span>v0.1.0 — pre-flight &amp; catalog only. Downloads/USB/VM come in v0.2.</span>
+    </footer>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

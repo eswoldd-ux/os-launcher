@@ -1,0 +1,142 @@
+{
+  "$schema": "./schema.json",
+  "version": 1,
+  "updated_at": "2026-12-21T22:30:00Z",
+  "os": [
+    {
+      "id": "debian-13",
+      "name": "Debian 13 (Trixie)",
+      "family": "debian",
+      "description": "Solid and stable general-purpose Linux. Great default for older laptops, servers and anyone who wants a rock-solid system.",
+      "homepage": "https://www.debian.org/",
+      "license": "GPL/DFSG",
+      "architectures": ["x86_64", "arm64"],
+      "requirements": {
+        "min_ram_gb": 2,
+        "recommended_ram_gb": 4,
+        "min_disk_gb": 10,
+        "min_cpu_cores": 1,
+        "uefi": "optional",
+        "secure_boot": "optional"
+      },
+      "use_cases": ["general", "server", "lightweight", "old-pc"],
+      "weight": 1.0,
+      "iso": {
+        "url": "https://cdimage.debian.org/debian-cd/current/amd64/iso-cd/debian-13.8.0-amd64-netinst.iso",
+        "filename": "debian-13.8.0-amd64-netinst.iso",
+        "size_bytes": 794820608,
+        "sha256": "3770c7a54890f7574a68a8b402e553806a81d6bccfb379554caad3a9a857931e",
+        "sha256_url": "https://cdimage.debian.org/debian-cd/current/amd64/iso-cd/SHA256SUMS",
+        "mirrors": ["https://cdimage.debian.org/debian-cd/current/amd64/iso-cd/"]
+      }
+    },
+    {
+      "id": "ubuntu-24.04",
+      "name": "Ubuntu 24.04 LTS (Noble)",
+      "family": "debian",
+      "description": "User-friendly LTS desktop with long support, great hardware support and the biggest community.",
+      "homepage": "https://ubuntu.com/",
+      "license": "Mixed (GPL + Ubuntu policies)",
+      "architectures": ["x86_64", "arm64"],
+      "requirements": {
+        "min_ram_gb": 4,
+        "recommended_ram_gb": 8,
+        "min_disk_gb": 25,
+        "min_cpu_cores": 2,
+        "uefi": "recommended",
+        "secure_boot": "recommended"
+      },
+      "use_cases": ["general", "work", "gaming", "developer"],
+      "weight": 1.2,
+      "iso": {
+        "url": "https://releases.ubuntu.com/noble/ubuntu-24.04.5.1-desktop-amd64.iso",
+        "filename": "ubuntu-24.04.5.1-desktop-amd64.iso",
+        "size_bytes": 6250332160,
+        "sha256": "4da4a0c9035da8e68a59a838674f403f0a54472c78a83b4fb7f78d03588f85a7",
+        "sha256_url": "https://releases.ubuntu.com/noble/SHA256SUMS",
+        "mirrors": ["https://releases.ubuntu.com/noble/"]
+      }
+    },
+    {
+      "id": "fedora-43",
+      "name": "Fedora Workstation 43",
+      "family": "fedora",
+      "description": "Cutting-edge GNOME desktop, excellent for developers and newer hardware.",
+      "homepage": "https://fedoraproject.org/workstation/",
+      "license": "Mixed (GPL + Fedora policies)",
+      "architectures": ["x86_64", "arm64"],
+      "requirements": {
+        "min_ram_gb": 4,
+        "recommended_ram_gb": 8,
+        "min_disk_gb": 15,
+        "min_cpu_cores": 2,
+        "uefi": "recommended",
+        "secure_boot": "optional"
+      },
+      "use_cases": ["general", "work", "developer", "gaming"],
+      "weight": 1.0,
+      "iso": {
+        "url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/43/Workstation/x86_64/iso/Fedora-Workstation-Live-43-1.6.x86_64.iso",
+        "filename": "Fedora-Workstation-Live-43-1.6.x86_64.iso",
+        "size_bytes": 2742190080,
+        "sha256": "2a4a16c009244eb5ab2198700eb04103793b62407e8596f30a3e0cc8ac294d77",
+        "sha256_url": "https://dl.fedoraproject.org/pub/fedora/linux/releases/43/Workstation/x86_64/iso/Fedora-Workstation-43-1.6-x86_64-CHECKSUM",
+        "mirrors": ["https://dl.fedoraproject.org/pub/fedora/linux/releases/43/Workstation/x86_64/iso/"]
+      }
+    },
+    {
+      "id": "arch-2026.12",
+      "name": "Arch Linux (rolling)",
+      "family": "arch",
+      "description": "Minimal, latest packages, you-build-it-yourself. Ideal for experienced users and people who want full control.",
+      "homepage": "https://archlinux.org/",
+      "license": "GPL",
+      "architectures": ["x86_64"],
+      "requirements": {
+        "min_ram_gb": 2,
+        "recommended_ram_gb": 4,
+        "min_disk_gb": 10,
+        "min_cpu_cores": 1,
+        "uefi": "optional",
+        "secure_boot": "optional"
+      },
+      "use_cases": ["developer", "lightweight", "gaming", "old-pc"],
+      "weight": 0.8,
+      "iso": {
+        "url": "https://mirror.rackspace.com/archlinux/iso/2026.12.01/archlinux-2026.12.01-x86_64.iso",
+        "filename": "archlinux-2026.12.01-x86_64.iso",
+        "size_bytes": 1333084160,
+        "sha256": "f8afaefe7db7f33017f6b510526f565867b4482977c68e8b2d3b6471f274f468",
+        "sha256_url": "https://archlinux.org/iso/2026.12.01/sha256sums.txt",
+        "mirrors": ["https://mirror.rackspace.com/archlinux/iso/2026.12.01/", "https://geo.mirror.pkgbuild.com/iso/2026.12.01/"]
+      }
+    },
+    {
+      "id": "alpine-3.25",
+      "name": "Alpine Linux 3.25 (Extended)",
+      "family": "alpine",
+      "description": "Tiny, security-focused distro. Great for reviving very old machines, containers and minimal setups.",
+      "homepage": "https://alpinelinux.org/",
+      "license": "GPL/MIT",
+      "architectures": ["x86_64", "arm64"],
+      "requirements": {
+        "min_ram_gb": 1,
+        "recommended_ram_gb": 2,
+        "min_disk_gb": 5,
+        "min_cpu_cores": 1,
+        "uefi": "optional",
+        "secure_boot": "optional"
+      },
+      "use_cases": ["lightweight", "server", "old-pc", "privacy"],
+      "weight": 0.9,
+      "iso": {
+        "url": "https://dl-cdn.alpinelinux.org/alpine/latest-stable/releases/x86_64/alpine-extended-3.25.1-x86_64.iso",
+        "filename": "alpine-extended-3.25.1-x86_64.iso",
+        "size_bytes": 1575518208,
+        "sha256": "13aafcc944ad8d6a57c1ebc1b1c732f898cf7a32a093109e06c58b665d110a08",
+        "sha256_url": "https://dl-cdn.alpinelinux.org/alpine/latest-stable/releases/x86_64/alpine-extended-3.25.1-x86_64.iso.sha256",
+        "mirrors": ["https://dl-cdn.alpinelinux.org/alpine/latest-stable/releases/x86_64/"]
+      }
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+// os-launcher UI (v0.1) — plain ES module, no framework.
+// Talks to the Rust backend via Tauri's invoke().
+const { invoke } = window.__TAURI__.core;
+
+const $ = (id) => document.getElementById(id);
+const fmtGb = (n) => (Math.round(n * 10) / 10).toFixed(1) + " GB";
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function renderSummary(hw) {
+  const bestDisk = (hw.disks || []).reduce((a, b) => (b.free_gb > (a?.free_gb ?? -1) ? b : a), null);
+  const cards = [
+    ["OS / architecture", `${hw.os.name} ${hw.os.version}`, `${hw.os.arch} · ${hw.os.family}`],
+    ["CPU", hw.cpu.model, `${hw.cpu.physical_cores} physical / ${hw.cpu.logical_cores} logical cores`],
+    ["RAM", fmtGb(hw.memory.total_gb), `${fmtGb(hw.memory.available_gb)} available`],
+    ["Best free disk", bestDisk ? fmtGb(bestDisk.free_gb) : "—", bestDisk ? `${bestDisk.mount} (${fmtGb(bestDisk.total_gb)} total)` : "no disk detected"],
+    ["GPU", hw.gpus[0] || "Unknown GPU", hw.gpus.slice(1).join(", ")],
+    ["Firmware", hw.firmware.mode.toUpperCase(), `Secure Boot: ${hw.firmware.secure_boot}`],
+    ["Internet", hw.internet.online ? "Online" : "Offline", hw.internet.latency_ms != null ? `${hw.internet.latency_ms} ms` : hw.internet.detail],
+  ];
+  $("summary").innerHTML = cards
+    .map(([k, v, d]) => `<div class="card"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div><div class="d">${esc(d)}</div></div>`)
+    .join("");
+}
+
+function renderChecks(checks) {
+  const sym = { ok: "✓", warn: "!", fail: "✗" };
+  $("checks").innerHTML = checks
+    .map((c) => `<li class="${esc(c.status)}"><span class="dot">${sym[c.status] || "?"}</span><span class="label">${esc(c.label)}</span><span class="detail">${esc(c.detail)}</span></li>`)
+    .join("");
+}
+
+function renderRecommendations(list, useCase) {
+  const hint = $("rec-hint");
+  const compat = list.filter((r) => r.compatible);
+  hint.textContent = `${compat.length} of ${list.length} distros fit this PC${useCase ? ` and the "${useCase}" use case` : ""}. Top pick first.`;
+  $("recommendations").innerHTML = list
+    .map((r, i) => {
+      const o = r.os;
+      const iso = o.iso;
+      const chips = o.use_cases.map((u) => `<span class="chip">${esc(u)}</span>`).join("");
+      const warnings = r.warnings.length ? `<div class="os-warnings">⚠ ${r.warnings.map(esc).join(" · ")}</div>` : "";
+      const reasons = r.reasons.length ? `<div class="os-reasons">${r.reasons.map(esc).join(" · ")}</div>` : "";
+      const size = iso.size_bytes ? fmtGb(iso.size_bytes / 1073741824) : "?";
+      return `
+        <div class="os-card ${r.compatible ? "" : "dim"}">
+          <div class="os-head">
+            <span class="os-name">${i === 0 && r.compatible ? "★ " : ""}${esc(o.name)}</span>
+            <span class="os-score">score ${r.score.toFixed(1)}</span>
+          </div>
+          <div class="os-desc">${esc(o.description)}</div>
+          <div class="chips">${chips}</div>
+          ${reasons}
+          ${warnings}
+          <div class="os-meta">ISO: ${esc(iso.filename)} (${size})<br/>SHA256: ${esc(iso.sha256.slice(0, 16))}…</div>
+        </div>`;
+    })
+    .join("");
+}
+
+async function runScan() {
+  const useCase = $("use-case").value;
+  try {
+    const hw = await invoke("preflight");
+    renderSummary(hw);
+    renderChecks(hw.checks);
+    const recs = await invoke("recommend", { useCase });
+    renderRecommendations(recs, useCase);
+  } catch (err) {
+    $("summary").innerHTML = `<div class="card"><div class="k">Error</div><div class="v">Scan failed</div><div class="d">${esc(err)}</div></div>`;
+  }
+}
+
+$("rescan").addEventListener("click", runScan);
+$("use-case").addEventListener("change", runScan);
+window.addEventListener("DOMContentLoaded", runScan);

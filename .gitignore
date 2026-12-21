@@ -1,0 +1,24 @@
+# Rust / Tauri
+src-tauri/target/
+src-tauri/gen/schemas/
+**/*.rs.bk
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Node (if a JS toolchain is added later)
+node_modules/
+dist/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# local artifacts
+healthcheck-result.json
+*.iso

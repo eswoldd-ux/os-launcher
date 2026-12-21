@@ -1,0 +1,66 @@
+name: catalog-healthcheck
+
+on:
+  push:
+    branches: [main]
+    paths: ["catalog/**", "scripts/**"]
+  pull_request:
+    paths: ["catalog/**", "scripts/**"]
+  schedule:
+    - cron: "17 5 * * *"   # daily 05:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Structural validation (no network)
+        run: python3 scripts/healthcheck.py --skip-network --json
+
+      - name: Validate catalog against JSON schema
+        run: |
+          python3 -m pip install --quiet jsonschema
+          python3 - <<'PY'
+          import json, jsonschema
+          schema = json.load(open("catalog/schema.json"))
+          data = json.load(open("catalog/os-catalog.json"))
+          jsonschema.validate(data, schema)
+          print("schema OK:", len(data["os"]), "entries")
+          PY
+
+      - name: Live healthcheck (HTTP HEAD + SHA256SUMS)
+        id: live
+        continue-on-error: true
+        run: python3 scripts/healthcheck.py --json > healthcheck-result.json
+
+      - name: Upload healthcheck result
+        uses: actions/upload-artifact@v4
+        with:
+          name: healthcheck-result
+          path: healthcheck-result.json
+
+      - name: Open/Update issue when catalog is unhealthy
+        if: steps.live.outcome == 'failure'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const res = JSON.parse(fs.readFileSync('healthcheck-result.json', 'utf8'));
+            const body = ['## os-catalog healthcheck failed', '', '```', ...(res.errors || []), '```'].join('\n');
+            const title = 'os-catalog healthcheck failed';
+            const open = await github.rest.issues.listForRepo({...context.repo, state: 'open', labels: 'catalog-health'});
+            if (open.data.length) {
+              await github.rest.issues.createComment({...context.repo, issue_number: open.data[0].number, body});
+            } else {
+              await github.rest.issues.create({...context.repo, title, body, labels: ['catalog-health']});
+            }
+
+      - name: Fail if unhealthy
+        if: steps.live.outcome == 'failure'
+        run: exit 1
