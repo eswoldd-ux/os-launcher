@@ -13,7 +13,7 @@ os-launcher/
 ├─ launcher/ (src-tauri) Rust + Tauri v2 backend: preflight, katalog, anbefalinger
 ├─ ui/                   Plain HTML/CSS/JS frontend (ingen rammeverk, lite fotavtrykk)
 ├─ scripts/              healthcheck.py + Alpine Dockerfile
-├─ .github/workflows/    CI: schema-validering, healthcheck, (senere build)
+├─ .github/workflows/    CI: schema-validering, healthcheck, tester + release-build på v*-tagger
 └─ docs/                 denne fila + policy-modell
 ```
 

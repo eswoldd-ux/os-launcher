@@ -14,6 +14,19 @@ and verified downloads directly from official mirrors.
 - Tauri skeleton with a working **pre-flight check**: internet, free disk, RAM, CPU
   architecture/cores, GPU, UEFI/BIOS, Secure Boot → checks list + ranked OS recommendations.
 
+## Download & releases
+
+Pre-built installers are published on the [Releases](https://github.com/eswoldd-ux/os-launcher/releases) page:
+
+| Platform | Packages |
+|---|---|
+| Windows (x64) | `.msi` + NSIS `.exe` installer (unsigned — SmartScreen may warn) |
+| Linux (x86_64) | `.deb`, `.rpm`, `.AppImage` |
+| macOS (universal) | `.dmg` for Apple Silicon + Intel (unsigned) |
+
+Releases are built automatically from `v*` tags by `.github/workflows/release.yml`
+(Tauri build matrix: Ubuntu 22.04, Windows, macOS universal).
+
 ## Roadmap
 - **v0.2:** downloads with pause/resume, SHA256 verification, bootable USB writer, VM test,
   dual-boot prep.
@@ -42,6 +55,6 @@ catalog/            os-catalog.json + schema.json
 scripts/            healthcheck.py + Dockerfile
 src-tauri/          Rust backend (preflight, catalog, recommend)
 ui/                 frontend (index.html, style.css, app.js)
-.github/workflows/  CI (catalog-healthcheck)
+.github/workflows/  CI (catalog-healthcheck, ci) + release build (release.yml)
 docs/               architecture.md
 ```

@@ -1,0 +1,79 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: ubuntu-22.04
+            args: ""
+          - platform: windows-latest
+            args: ""
+          - platform: macos-latest
+            args: "--target universal-apple-darwin"
+            targets: "aarch64-apple-darwin,x86_64-apple-darwin"
+    runs-on: ${{ matrix.platform }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Linux dependencies
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf \
+            libgtk-3-dev libayatana-appindicator3-dev libsoup-3.0-dev \
+            libjavascriptcoregtk-4.1-dev libssl-dev build-essential curl wget file
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.targets || '' }}
+
+      - name: Cache Rust build
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "./src-tauri -> target"
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Tauri CLI
+        run: npm install -g @tauri-apps/cli@2
+
+      - name: Run Rust tests
+        working-directory: src-tauri
+        run: cargo test --lib
+
+      - name: Build and publish release
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: v__VERSION__
+          releaseName: "os-launcher v__VERSION__"
+          releaseBody: |
+            ## os-launcher v__VERSION__
+
+            Pre-flight hardware check and hardware-aware OS recommendations (v0.1).
+
+            - **Windows (x64):** `.msi` / NSIS `.exe` installer (unsigned — SmartScreen may warn)
+            - **Linux (x86_64):** `.deb`, `.rpm`, `.AppImage`
+            - **macOS (universal):** `.dmg` (Apple Silicon + Intel, unsigned)
+
+            Bundled catalog: Debian 13, Ubuntu 24.04 LTS, Fedora 43, Arch, Alpine 3.25.
+          releaseDraft: false
+          prerelease: false
+          args: ${{ matrix.args }}

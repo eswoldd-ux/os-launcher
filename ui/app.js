@@ -63,7 +63,7 @@ async function runScan() {
     const hw = await invoke("preflight");
     renderSummary(hw);
     renderChecks(hw.checks);
-    const recs = await invoke("recommend", { useCase });
+    const recs = await invoke("recommend", { useCase, hw });
     renderRecommendations(recs, useCase);
   } catch (err) {
     $("summary").innerHTML = `<div class="card"><div class="k">Error</div><div class="v">Scan failed</div><div class="d">${esc(err)}</div></div>`;

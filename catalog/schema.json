@@ -6,6 +6,7 @@
   "required": ["version", "os"],
   "additionalProperties": false,
   "properties": {
+    "$schema": { "type": "string" },
     "version": { "type": "integer", "minimum": 1 },
     "updated_at": { "type": "string", "format": "date-time" },
     "os": {

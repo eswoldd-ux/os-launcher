@@ -248,8 +248,7 @@ fn arch_name() -> String {
     }
 }
 
-#[tauri::command]
-fn preflight() -> PreflightReport {
+fn run_preflight() -> PreflightReport {
     let mut sys = sysinfo::System::new_all();
     sys.refresh_all();
 
@@ -345,6 +344,12 @@ fn preflight() -> PreflightReport {
     let summary = Summary { ok: failures == 0, warnings, failures };
 
     PreflightReport { os, cpu, memory, disks, gpus, firmware, internet, checks, summary }
+}
+
+/// Async command so hardware/network checks never block the UI thread.
+#[tauri::command]
+async fn preflight() -> PreflightReport {
+    run_preflight()
 }
 
 // ---------------- catalog + recommendations ----------------
@@ -508,9 +513,10 @@ fn score_os(os: &CatalogOs, hw: &PreflightReport, use_case: &str) -> Recommendat
     Recommendation { os: os.clone(), score, reasons, warnings, compatible }
 }
 
+/// Reuses the pre-flight report from the UI when provided (avoids a second scan).
 #[tauri::command]
-fn recommend(use_case: String) -> Result<Vec<Recommendation>, String> {
-    let hw = preflight();
+async fn recommend(use_case: String, hw: Option<PreflightReport>) -> Result<Vec<Recommendation>, String> {
+    let hw = hw.unwrap_or_else(run_preflight);
     let catalog = get_catalog()?;
     let mut list: Vec<Recommendation> = catalog.os.iter().map(|o| score_os(o, &hw, &use_case)).collect();
     list.sort_by(|a, b| b.score.partial_cmp(&a.score).unwrap_or(std::cmp::Ordering::Equal));
