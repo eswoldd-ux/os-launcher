@@ -44,6 +44,28 @@
         <div id="recommendations" class="grid"></div>
       </section>
 
+      <section id="download-section">
+        <h2>Download an installer ISO</h2>
+        <p class="hint">
+          Pulls the image straight from the official source. Files are large; an interrupted
+          download keeps a <code>.part</code> file and resumes where it left off. SHA-256 is verified when the catalog provides it.
+        </p>
+        <div class="dl-controls">
+          <label class="usb-field">Operating system
+            <select id="dl-os"><option value="">— load catalog —</option></select>
+          </label>
+          <label class="usb-field">Save to folder
+            <input id="dl-dest" type="text" placeholder="Default: your Downloads folder" />
+          </label>
+          <button id="dl-start" class="primary">Download</button>
+          <button id="dl-cancel" class="ghost" disabled>Cancel</button>
+        </div>
+        <div id="dl-progress" class="dl-progress" hidden>
+          <div class="dl-bar"><div id="dl-bar-fill" class="dl-bar-fill"></div></div>
+          <div id="dl-status" class="dl-status"></div>
+        </div>
+      </section>
+
       <section id="usb-section">
         <h2>Bootable netboot USB</h2>
         <p class="hint">
@@ -72,7 +94,7 @@
     </main>
 
     <footer>
-      <span>v0.2.0 — pre-flight, catalog &amp; bootable netboot USB. Verified downloads / VM / dual-boot come later.</span>
+      <span>v0.3.0 - pre-flight, catalog, bootable netboot USB &amp; ISO downloads. VM / dual-boot come later.</span>
     </footer>
 
     <script type="module" src="app.js"></script>

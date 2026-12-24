@@ -1,6 +1,7 @@
 // os-launcher UI — plain ES module, no framework.
 // Talks to the Rust backend via Tauri's invoke().
 const { invoke } = window.__TAURI__.core;
+const { listen } = window.__TAURI__.event;
 
 const $ = (id) => document.getElementById(id);
 const fmtGb = (n) => (Math.round(n * 10) / 10).toFixed(1) + " GB";
@@ -141,14 +142,77 @@ async function createUsb() {
   }
 }
 
+// ---------------- ISO download ----------------
+
+let dlId = null;
+
+async function loadDownloadList() {
+  const sel = $("dl-os");
+  try {
+    const cat = await invoke("get_catalog");
+    sel.innerHTML = "";
+    for (const o of cat.os) {
+      const opt = document.createElement("option");
+      opt.value = o.id;
+      const gb = o.iso.size_bytes ? (o.iso.size_bytes / 1073741824).toFixed(1) + " GB" : "?";
+      opt.textContent = `${o.name} · ${gb}`;
+      sel.appendChild(opt);
+    }
+  } catch (err) {
+    sel.innerHTML = '<option value="">catalog error</option>';
+  }
+}
+
+function renderProgress(p) {
+  $("dl-progress").hidden = false;
+  if (p.total > 0) {
+    $("dl-bar-fill").style.width = Math.min(100, (p.downloaded / p.total) * 100).toFixed(1) + "%";
+  }
+  const speed = p.speed_bps > 0 ? ` · ${(p.speed_bps / 1048576).toFixed(1)} MB/s` : "";
+  const status = $("dl-status");
+  status.textContent = `${p.detail}${speed}`;
+  status.className = "dl-status " + p.status;
+  $("dl-cancel").disabled = p.status !== "downloading";
+  if (p.status === "done" || p.status === "error" || p.status === "cancelled") {
+    $("dl-start").disabled = false;
+    dlId = null;
+  }
+}
+
+async function startDownload() {
+  const osId = $("dl-os").value;
+  if (!osId) return;
+  $("dl-start").disabled = true;
+  $("dl-progress").hidden = false;
+  $("dl-bar-fill").style.width = "0%";
+  const status = $("dl-status");
+  status.textContent = "Starter…";
+  status.className = "dl-status";
+  try {
+    dlId = await invoke("start_download", { osId, destDir: $("dl-dest").value });
+  } catch (err) {
+    status.textContent = "✗ " + err;
+    status.className = "dl-status error";
+    $("dl-start").disabled = false;
+  }
+}
+
+async function cancelDownload() {
+  if (dlId) { try { await invoke("cancel_download", { id: dlId }); } catch (e) { /* ignore */ } }
+}
+
 $("rescan").addEventListener("click", runScan);
 $("use-case").addEventListener("change", runScan);
 $("usb-refresh").addEventListener("click", refreshUsbDrives);
 $("usb-drive").addEventListener("change", updateUsbCreateEnabled);
 $("usb-variant").addEventListener("change", updateUsbVariantNote);
 $("usb-create").addEventListener("click", createUsb);
+$("dl-start").addEventListener("click", startDownload);
+$("dl-cancel").addEventListener("click", cancelDownload);
+listen("download-progress", (e) => renderProgress(e.payload));
 window.addEventListener("DOMContentLoaded", () => {
   runScan();
   updateUsbVariantNote();
   refreshUsbDrives();
+  loadDownloadList();
 });

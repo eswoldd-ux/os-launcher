@@ -8,6 +8,7 @@
 //!   * `list_usb_drives()` / `create_bootable_usb()` — write the small netboot
 //!     USB image (see the `usb` module) to a removable stick
 
+mod download;
 mod usb;
 
 use serde::{Deserialize, Serialize};
@@ -530,12 +531,15 @@ async fn recommend(use_case: String, hw: Option<PreflightReport>) -> Result<Vec<
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .manage(download::Downloads::default())
         .invoke_handler(tauri::generate_handler![
             preflight,
             get_catalog,
             recommend,
             usb::list_usb_drives,
-            usb::create_bootable_usb
+            usb::create_bootable_usb,
+            download::start_download,
+            download::cancel_download
         ])
         .run(tauri::generate_context!())
         .expect("error while running os-launcher");

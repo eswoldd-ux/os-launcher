@@ -70,6 +70,8 @@ jobs:
             Pre-flight hardware check, hardware-aware OS recommendations, and a
             **bootable netboot USB** writer.
 
+            - **ISO downloads:** grab installer ISOs straight from official sources
+              with progress, resume and SHA-256 verification.
             - **Bootable netboot USB:** turn a ~2 MiB stick into a boot menu that
               downloads an installer over the internet (wired Ethernet). Ships a
               BIOS + UEFI image and a Secure Boot (UEFI) image.
@@ -77,7 +79,7 @@ jobs:
             - **Linux (x86_64):** `.deb`, `.rpm`, `.AppImage`
             - **macOS (universal):** `.dmg` (Apple Silicon + Intel, unsigned)
 
-            Bundled catalog: Debian 13, Ubuntu 24.04 LTS, Fedora 43, Arch, Alpine 3.25.
+            Bundled catalog: Debian 13, Ubuntu 24.04 LTS, Fedora 43, Arch, Alpine 3.25, Kali 2026.4, Parrot Security 7.5.
           releaseDraft: false
           prerelease: false
           args: ${{ matrix.args }}

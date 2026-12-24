@@ -37,6 +37,10 @@ ALLOWED_DOMAINS = {
     "geo.mirror.pkgbuild.com",
     "dl-cdn.alpinelinux.org",
     "alpinelinux.org",
+    "cdimage.kali.org",
+    "kali.org",
+    "download.parrotsec.org",
+    "parrotsec.org",
 }
 
 USER_AGENT = "os-launcher-healthcheck/1.0 (+https://github.com/eswoldd-ux/os-launcher)"

@@ -137,6 +137,60 @@
         "sha256_url": "https://dl-cdn.alpinelinux.org/alpine/latest-stable/releases/x86_64/alpine-extended-3.25.1-x86_64.iso.sha256",
         "mirrors": ["https://dl-cdn.alpinelinux.org/alpine/latest-stable/releases/x86_64/"]
       }
+    },
+    {
+      "id": "kali-2026.4",
+      "name": "Kali Linux 2026.4",
+      "family": "kali",
+      "description": "Debian-based distribution for penetration testing and security audits. Ships with hundreds of tools for network analysis, vulnerability assessment and forensics.",
+      "homepage": "https://www.kali.org/",
+      "license": "GPL",
+      "architectures": ["x86_64", "arm64"],
+      "requirements": {
+        "min_ram_gb": 2,
+        "recommended_ram_gb": 4,
+        "min_disk_gb": 20,
+        "min_cpu_cores": 2,
+        "uefi": "optional",
+        "secure_boot": "optional"
+      },
+      "use_cases": ["security", "developer", "privacy"],
+      "weight": 0.7,
+      "iso": {
+        "url": "https://cdimage.kali.org/kali-2026.4/kali-linux-2026.4-installer-netinst-amd64.iso",
+        "filename": "kali-linux-2026.4-installer-netinst-amd64.iso",
+        "size_bytes": 765460480,
+        "sha256": "8ea71439566a95a8eee88ee169ecef7e2b570c96d9298ee49a891c5256980006",
+        "sha256_url": "https://cdimage.kali.org/kali-2026.4/SHA256SUMS",
+        "mirrors": ["https://cdimage.kali.org/kali-2026.4/"]
+      }
+    },
+    {
+      "id": "parrot-security-7.5",
+      "name": "Parrot Security 7.5",
+      "family": "parrot",
+      "description": "Debian-based security and development platform for pentesting, forensics and reverse engineering. Lightweight, with a MATE desktop and privacy tools.",
+      "homepage": "https://www.parrotsec.org/",
+      "license": "GPL",
+      "architectures": ["x86_64"],
+      "requirements": {
+        "min_ram_gb": 2,
+        "recommended_ram_gb": 4,
+        "min_disk_gb": 20,
+        "min_cpu_cores": 2,
+        "uefi": "optional",
+        "secure_boot": "optional"
+      },
+      "use_cases": ["security", "developer", "privacy"],
+      "weight": 0.7,
+      "iso": {
+        "url": "https://download.parrotsec.org/parrot/iso/7.5/Parrot-security-7.5_amd64.iso",
+        "filename": "Parrot-security-7.5_amd64.iso",
+        "size_bytes": 7772276736,
+        "sha256": "37336807e077fa709fb4d8db75ada9dce0316b64e0badb046d21e0e99c369f97",
+        "sha256_url": "https://download.parrotsec.org/parrot/iso/7.5/signed-hashes.txt",
+        "mirrors": ["https://download.parrotsec.org/parrot/iso/7.5/"]
+      }
     }
   ]
 }

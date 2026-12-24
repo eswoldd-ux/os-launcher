@@ -115,3 +115,18 @@ button.ghost { background: transparent; }
 .usb-status.ok { border-color: var(--ok); color: var(--ok); }
 .usb-status.error { border-color: var(--fail); color: var(--fail); }
 .usb-warn { margin: 6px 0 0; font-size: 12px; color: var(--warn); }
+
+/* ---- ISO download ---- */
+.dl-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin-bottom: 8px; }
+.dl-controls input[type="text"] { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px; font: inherit; min-width: 220px; }
+#dl-os { min-width: 280px; }
+#dl-start { align-self: flex-end; }
+.dl-progress { margin-top: 6px; }
+.dl-bar { height: 10px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+.dl-bar-fill { height: 100%; width: 0%; background: var(--accent); transition: width .2s ease; }
+.dl-status { margin-top: 6px; font-size: 12px; color: var(--muted); }
+.dl-status.done { color: var(--ok); }
+.dl-status.error { color: var(--fail); }
+.dl-status.cancelled { color: var(--warn); }
+.dl-status.verifying { color: var(--accent); }
+#download-section code { background: var(--panel-2); padding: 0 4px; border-radius: 4px; }
