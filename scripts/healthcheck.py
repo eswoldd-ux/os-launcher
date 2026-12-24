@@ -1,13 +1,19 @@
 #!/usr/bin/env python3
 """os-catalog.json healthcheck.
 
-Validates the catalog structurally and verifies every entry against the official
-upstream sources:
+Validates the catalog structurally and verifies every downloadable entry against
+the official upstream sources:
 
-  1. schema/structural validation (required fields, allowed domains, sha256 format)
+  1. structural validation (required fields, allowed domains, sha256 format,
+     version lists, link-only entries that only provide an official download page)
   2. HTTP HEAD of each ISO URL (must be 200/206 with a sane Content-Length)
   3. fetch the official checksum file (sha256_url) and confirm that it lists the
      exact `sha256[:space:]*filename` pair recorded in the catalog
+
+Link-only entries (Windows, ChromeOS Flex, ...) have no `iso` — only a
+`download_page` whose host must be on the approved upstream domain list. Their
+pages are not fetched (vendors like Microsoft block automated requests and the
+download itself is a browser flow), so they are counted separately.
 
 Exit code 0 when everything is healthy, 1 when any check fails.
 Uses only the Python standard library so it runs in any minimal container
@@ -41,6 +47,8 @@ ALLOWED_DOMAINS = {
     "kali.org",
     "download.parrotsec.org",
     "parrotsec.org",
+    "microsoft.com",
+    "chromeos.google",
 }
 
 USER_AGENT = "os-launcher-healthcheck/1.0 (+https://github.com/eswoldd-ux/os-launcher)"
@@ -89,6 +97,49 @@ def http_get_text(url: str, timeout: float = 30.0) -> str:
         return resp.read().decode("utf-8", errors="replace")
 
 
+def validate_iso(iso: object, prefix: str, errs: list[str]) -> None:
+    if not isinstance(iso, dict):
+        errs.append(f"{prefix}: iso must be an object")
+        return
+    for field in ("url", "filename", "sha256", "sha256_url"):
+        if not iso.get(field):
+            errs.append(f"{prefix}: missing {field}")
+    if iso.get("sha256") and not re.match(r"^[a-f0-9]{64}$", iso["sha256"]):
+        errs.append(f"{prefix}.sha256: not a lowercase 64-char hex digest")
+    for url_field in ("url", "sha256_url"):
+        u = iso.get(url_field, "")
+        if u and not domain_ok(u):
+            errs.append(f"{prefix}.{url_field}: host {host(u)!r} is not an approved upstream domain")
+    for m in iso.get("mirrors", []):
+        if not domain_ok(m):
+            errs.append(f"{prefix}.mirrors: host {host(m)!r} is not an approved upstream domain")
+
+
+def validate_link(entry: dict, prefix: str, errs: list[str]) -> None:
+    """An entry without a direct ISO must point at an official https download page."""
+    if "download_page" not in entry:
+        errs.append(f"{prefix}: must have either iso or download_page")
+        return
+    page = entry.get("download_page", "")
+    if not isinstance(page, str) or not page.startswith("https://"):
+        errs.append(f"{prefix}.download_page: must be an https URL")
+    elif not domain_ok(page):
+        errs.append(f"{prefix}.download_page: host {host(page)!r} is not an approved upstream domain")
+
+
+def validate_level(entry: dict, prefix: str, errs: list[str]) -> None:
+    has_iso = "iso" in entry
+    has_page = "download_page" in entry
+    if not has_iso and not has_page:
+        errs.append(f"{prefix}: must have either iso or download_page")
+    if has_iso:
+        validate_iso(entry.get("iso"), f"{prefix}.iso", errs)
+    elif has_page:
+        validate_link(entry, prefix, errs)
+    if has_page and not isinstance(entry.get("download_page"), str):
+        errs.append(f"{prefix}.download_page: must be a string")
+
+
 def validate_structure(catalog: dict) -> list[str]:
     errs: list[str] = []
     if not isinstance(catalog.get("os"), list) or not catalog["os"]:
@@ -102,22 +153,32 @@ def validate_structure(catalog: dict) -> list[str]:
         elif oid in seen:
             errs.append(f"{p}: duplicate id {oid!r}")
         seen.add(oid or "")
-        for field in ("name", "family", "description", "architectures", "requirements", "use_cases", "iso"):
+        for field in ("name", "family", "description", "architectures", "requirements", "use_cases"):
             if field not in entry:
                 errs.append(f"{p}: missing {field}")
-        iso = entry.get("iso") or {}
-        for field in ("url", "filename", "sha256", "sha256_url"):
-            if not iso.get(field):
-                errs.append(f"{p}.iso: missing {field}")
-        if iso.get("sha256") and not re.match(r"^[a-f0-9]{64}$", iso["sha256"]):
-            errs.append(f"{p}.iso.sha256: not a lowercase 64-char hex digest")
-        for url_field in ("url", "sha256_url"):
-            u = iso.get(url_field, "")
-            if u and not domain_ok(u):
-                errs.append(f"{p}.iso.{url_field}: host {host(u)!r} is not an approved upstream domain")
-        for m in iso.get("mirrors", []):
-            if not domain_ok(m):
-                errs.append(f"{p}.iso.mirrors: host {host(m)!r} is not an approved upstream domain")
+        validate_level(entry, p, errs)
+
+        versions = entry.get("versions", [])
+        if not isinstance(versions, list):
+            errs.append(f"{p}.versions: must be an array")
+            continue
+        seen_versions: set[str] = set()
+        for vidx, ver in enumerate(versions):
+            vp = f"{p}.versions[{vidx}]"
+            if not isinstance(ver, dict):
+                errs.append(f"{vp}: must be an object")
+                continue
+            vid = ver.get("id")
+            if not vid or not isinstance(vid, str) or not re.match(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,39}$", vid):
+                errs.append(f"{vp}: invalid id {vid!r}")
+            elif vid.lower() == "latest":
+                errs.append(f"{vp}: id 'latest' is reserved for the primary iso")
+            elif vid in seen_versions:
+                errs.append(f"{vp}: duplicate version id {vid!r} in {oid}")
+            seen_versions.add(vid or "")
+            if not ver.get("label"):
+                errs.append(f"{vp}: missing label")
+            validate_level(ver, vp, errs)
     return errs
 
 
@@ -134,33 +195,50 @@ def checksum_file_contains(text: str, sha256: str, filename: str) -> bool:
     return False
 
 
-def check_entry(entry: dict, timeout: float) -> list[str]:
+def check_iso(prefix: str, iso: dict, timeout: float) -> list[str]:
     errs: list[str] = []
-    oid = entry.get("id", "?")
-    iso = entry.get("iso") or {}
     url = iso.get("url", "")
+    if not url:
+        return [f"{prefix}: missing iso.url"]
     status, headers = http_head(url, timeout)
     if status not in (200, 206):
-        errs.append(f"{oid}: ISO HEAD {url} returned {status} {headers.get('error','')}".strip())
+        errs.append(f"{prefix}: ISO HEAD {url} returned {status} {headers.get('error','')}".strip())
     else:
         cl = headers.get("content-length")
         if cl and iso.get("size_bytes"):
             try:
                 if abs(int(cl) - int(iso["size_bytes"])) > int(iso["size_bytes"]) * 0.02:
-                    errs.append(f"{oid}: Content-Length {cl} differs from catalog size_bytes {iso['size_bytes']}")
+                    errs.append(f"{prefix}: Content-Length {cl} differs from catalog size_bytes {iso['size_bytes']}")
             except ValueError:
                 pass
     try:
         text = http_get_text(iso.get("sha256_url", ""), timeout)
     except Exception as exc:  # noqa: BLE001
-        errs.append(f"{oid}: checksum file fetch failed: {exc}")
+        errs.append(f"{prefix}: checksum file fetch failed: {exc}")
         return errs
     if not checksum_file_contains(text, iso.get("sha256", ""), iso.get("filename", "")):
         errs.append(
-            f"{oid}: checksum mismatch — catalog sha256 {iso.get('sha256', '')[:16]}… "
+            f"{prefix}: checksum mismatch — catalog sha256 {iso.get('sha256', '')[:16]}… "
             f"not found for {iso.get('filename')} in {iso.get('sha256_url')}"
         )
     return errs
+
+
+def check_entry(entry: dict, timeout: float) -> tuple[list[str], int]:
+    """Verify every direct ISO of an OS entry (primary + curated versions). Returns (errors, iso_count)."""
+    errs: list[str] = []
+    oid = entry.get("id", "?")
+    count = 0
+    if isinstance(entry.get("iso"), dict):
+        count += 1
+        errs.extend(check_iso(oid, entry["iso"], timeout))
+    versions = entry.get("versions") or []
+    if isinstance(versions, list):
+        for ver in versions:
+            if isinstance(ver, dict) and isinstance(ver.get("iso"), dict):
+                count += 1
+                errs.extend(check_iso(f"{oid}@{ver.get('id', '?')}", ver["iso"], timeout))
+    return errs, count
 
 
 def main() -> int:
@@ -173,19 +251,23 @@ def main() -> int:
 
     catalog = json.loads(Path(args.catalog).read_text(encoding="utf-8"))
     errors = validate_structure(catalog)
+    isos = 0
     if not args.skip_network:
         for entry in catalog.get("os", []):
-            errors.extend(check_entry(entry, args.timeout))
+            entry_errs, n = check_entry(entry, args.timeout)
+            errors.extend(entry_errs)
+            isos += n
 
     result = {
         "ok": not errors,
         "entries": len(catalog.get("os", [])),
+        "direct_isos": isos,
         "errors": errors,
     }
     if args.json:
         print(json.dumps(result, indent=2))
     else:
-        print(f"os-catalog healthcheck: {result['entries']} entries, {len(errors)} error(s)")
+        print(f"os-catalog healthcheck: {result['entries']} entries, {result['direct_isos']} direct ISOs, {len(errors)} error(s)")
         for e in errors:
             print(f"  FAIL: {e}")
         if not errors:

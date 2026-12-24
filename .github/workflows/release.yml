@@ -71,7 +71,8 @@ jobs:
             **bootable netboot USB** writer.
 
             - **ISO downloads:** grab installer ISOs straight from official sources
-              with progress, resume and SHA-256 verification.
+              with progress, resume and SHA-256 verification — latest plus curated older
+              versions for Debian, Ubuntu, Arch, Alpine, Kali and Parrot.
             - **Bootable netboot USB:** turn a ~2 MiB stick into a boot menu that
               downloads an installer over the internet (wired Ethernet). Ships a
               BIOS + UEFI image and a Secure Boot (UEFI) image.
@@ -79,7 +80,7 @@ jobs:
             - **Linux (x86_64):** `.deb`, `.rpm`, `.AppImage`
             - **macOS (universal):** `.dmg` (Apple Silicon + Intel, unsigned)
 
-            Bundled catalog: Debian 13, Ubuntu 24.04 LTS, Fedora 43, Arch, Alpine 3.25, Kali 2026.4, Parrot Security 7.5.
+            Bundled catalog (14 entries): Debian 13 (+13.7) & 12, Ubuntu 26.04 (+26.04) / 24.04 (+24.04.4) / 22.04, Fedora 43, Arch (3 snapshots), Alpine 3.25 (+3.24/3.23/3.22), Kali 2026.4 (+2026.3), Parrot Security 7.5 (+7.4), plus official-page links for ChromeOS Flex, Windows 11/10 and Windows Server 2025 Evaluation.
           releaseDraft: false
           prerelease: false
           args: ${{ matrix.args }}

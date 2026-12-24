@@ -382,7 +382,31 @@ pub struct CatalogOs {
     pub use_cases: Vec<String>,
     #[serde(default)]
     pub weight: f64,
-    pub iso: Iso,
+    /// Primary (latest) ISO. Absent for link-only entries (Windows, ChromeOS Flex).
+    #[serde(default)]
+    pub iso: Option<Iso>,
+    /// Official download page for link-only entries.
+    #[serde(default)]
+    pub download_page: String,
+    #[serde(default)]
+    pub notes: String,
+    /// Curated older versions with their own ISO (or download page).
+    #[serde(default)]
+    pub versions: Vec<CatalogVersion>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CatalogVersion {
+    pub id: String,
+    pub label: String,
+    #[serde(default)]
+    pub release_date: String,
+    #[serde(default)]
+    pub iso: Option<Iso>,
+    #[serde(default)]
+    pub download_page: String,
+    #[serde(default)]
+    pub notes: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -567,10 +591,28 @@ mod tests {
     fn catalog_schema_is_embedded_and_parses() {
         let cat = get_catalog().expect("bundled catalog must parse");
         assert!(cat.os.len() >= 5);
+        let mut direct = 0usize;
         for o in &cat.os {
-            assert_eq!(o.iso.sha256.len(), 64, "{} sha256", o.id);
-            assert!(o.iso.url.starts_with("https://"), "{} url", o.id);
+            if let Some(iso) = &o.iso {
+                direct += 1;
+                assert_eq!(iso.sha256.len(), 64, "{} sha256", o.id);
+                assert!(iso.url.starts_with("https://"), "{} url", o.id);
+            } else {
+                assert!(o.download_page.starts_with("https://"), "{} needs an official download page", o.id);
+            }
+            for v in &o.versions {
+                if let Some(iso) = &v.iso {
+                    direct += 1;
+                    assert_eq!(iso.sha256.len(), 64, "{}@{} sha256", o.id, v.id);
+                    assert!(iso.url.starts_with("https://"), "{}@{} url", o.id, v.id);
+                }
+            }
         }
+        assert!(direct >= 15, "expected primary + curated version ISOs, got {direct}");
+        let alpine = cat.os.iter().find(|o| o.id == "alpine-3.25").unwrap();
+        assert_eq!(alpine.versions.len(), 3);
+        let win = cat.os.iter().find(|o| o.id == "windows-11").unwrap();
+        assert!(win.iso.is_none() && !win.download_page.is_empty());
     }
 
     #[test]

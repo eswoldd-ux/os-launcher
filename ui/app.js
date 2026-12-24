@@ -47,7 +47,14 @@ function renderRecommendations(list, useCase) {
       const chips = o.use_cases.map((u) => `<span class="chip">${esc(u)}</span>`).join("");
       const warnings = r.warnings.length ? `<div class="os-warnings">⚠ ${r.warnings.map(esc).join(" · ")}</div>` : "";
       const reasons = r.reasons.length ? `<div class="os-reasons">${r.reasons.map(esc).join(" · ")}</div>` : "";
-      const size = iso.size_bytes ? fmtGb(iso.size_bytes / 1073741824) : "?";
+      let meta;
+      if (iso) {
+        const size = iso.size_bytes ? fmtGb(iso.size_bytes / 1073741824) : "?";
+        const older = (o.versions || []).filter((v) => v.iso).length;
+        meta = `ISO: ${esc(iso.filename)} (${size})<br/>SHA256: ${esc(iso.sha256.slice(0, 16))}…${older ? ` · ${older} older version${older > 1 ? "s" : ""}` : ""}`;
+      } else {
+        meta = "Official download page only — no direct ISO in catalog.";
+      }
       return `
         <div class="os-card ${r.compatible ? "" : "dim"}">
           <div class="os-head">
@@ -58,7 +65,7 @@ function renderRecommendations(list, useCase) {
           <div class="chips">${chips}</div>
           ${reasons}
           ${warnings}
-          <div class="os-meta">ISO: ${esc(iso.filename)} (${size})<br/>SHA256: ${esc(iso.sha256.slice(0, 16))}…</div>
+          <div class="os-meta">${meta}</div>
         </div>`;
     })
     .join("");
@@ -145,21 +152,78 @@ async function createUsb() {
 // ---------------- ISO download ----------------
 
 let dlId = null;
+let catalogOs = [];
+
+function dlSelectedOs() {
+  return catalogOs.find((o) => o.id === $("dl-os").value) || null;
+}
+
+function dlHasDirect(os) {
+  return !!os && (!!os.iso || (os.versions || []).some((v) => v.iso));
+}
+
+function updateDownloadControls() {
+  const os = dlSelectedOs();
+  $("dl-start").disabled = !dlHasDirect(os) || dlId !== null;
+}
+
+function updateDownloadVersions() {
+  const os = dlSelectedOs();
+  const verSel = $("dl-version");
+  const ext = $("dl-external");
+  verSel.innerHTML = "";
+  ext.hidden = true;
+  if (!os) {
+    $("dl-start").disabled = true;
+    return;
+  }
+  const versions = os.versions || [];
+  if (os.iso) {
+    const opt = document.createElement("option");
+    opt.value = "";
+    const gb = os.iso.size_bytes ? (os.iso.size_bytes / 1073741824).toFixed(1) + " GB" : "?";
+    opt.textContent = `Latest — ${os.iso.filename} (${gb})`;
+    verSel.appendChild(opt);
+  }
+  for (const v of versions) {
+    if (!v.iso) continue;
+    const opt = document.createElement("option");
+    opt.value = v.id;
+    const gb = v.iso.size_bytes ? (v.iso.size_bytes / 1073741824).toFixed(1) + " GB" : "?";
+    opt.textContent = `${v.label} (${gb})`;
+    verSel.appendChild(opt);
+  }
+  if (!dlHasDirect(os)) {
+    $("dl-external-notes").textContent = os.notes || "No direct ISO — use the official download page.";
+    $("dl-external-url").value = os.download_page || os.homepage || "";
+    ext.hidden = false;
+  }
+  verSel.disabled = !dlHasDirect(os) || verSel.options.length < 2;
+  updateDownloadControls();
+}
 
 async function loadDownloadList() {
   const sel = $("dl-os");
   try {
     const cat = await invoke("get_catalog");
+    catalogOs = cat.os;
     sel.innerHTML = "";
     for (const o of cat.os) {
       const opt = document.createElement("option");
       opt.value = o.id;
-      const gb = o.iso.size_bytes ? (o.iso.size_bytes / 1073741824).toFixed(1) + " GB" : "?";
-      opt.textContent = `${o.name} · ${gb}`;
+      let suffix = "official page only";
+      if (o.iso) {
+        const gb = o.iso.size_bytes ? (o.iso.size_bytes / 1073741824).toFixed(1) + " GB" : "?";
+        const older = (o.versions || []).filter((v) => v.iso).length;
+        suffix = gb + (older ? ` · ${older} older` : "");
+      }
+      opt.textContent = `${o.name} · ${suffix}`;
       sel.appendChild(opt);
     }
+    updateDownloadVersions();
   } catch (err) {
     sel.innerHTML = '<option value="">catalog error</option>';
+    $("dl-start").disabled = true;
   }
 }
 
@@ -174,26 +238,28 @@ function renderProgress(p) {
   status.className = "dl-status " + p.status;
   $("dl-cancel").disabled = p.status !== "downloading";
   if (p.status === "done" || p.status === "error" || p.status === "cancelled") {
-    $("dl-start").disabled = false;
     dlId = null;
+    updateDownloadControls();
   }
 }
 
 async function startDownload() {
   const osId = $("dl-os").value;
+  const version = $("dl-version").value || null;
   if (!osId) return;
   $("dl-start").disabled = true;
   $("dl-progress").hidden = false;
   $("dl-bar-fill").style.width = "0%";
   const status = $("dl-status");
-  status.textContent = "Starter…";
+  status.textContent = "Starting…";
   status.className = "dl-status";
   try {
-    dlId = await invoke("start_download", { osId, destDir: $("dl-dest").value });
+    dlId = await invoke("start_download", { osId, version, destDir: $("dl-dest").value });
   } catch (err) {
+    dlId = null;
     status.textContent = "✗ " + err;
     status.className = "dl-status error";
-    $("dl-start").disabled = false;
+    updateDownloadControls();
   }
 }
 
@@ -209,6 +275,21 @@ $("usb-variant").addEventListener("change", updateUsbVariantNote);
 $("usb-create").addEventListener("click", createUsb);
 $("dl-start").addEventListener("click", startDownload);
 $("dl-cancel").addEventListener("click", cancelDownload);
+$("dl-os").addEventListener("change", updateDownloadVersions);
+$("dl-copy").addEventListener("click", async () => {
+  const input = $("dl-external-url");
+  let copied = false;
+  try {
+    await navigator.clipboard.writeText(input.value);
+    copied = true;
+  } catch (e) {
+    input.select();
+    copied = document.execCommand("copy");
+  }
+  const btn = $("dl-copy");
+  btn.textContent = copied ? "Copied ✓" : "Select + copy";
+  setTimeout(() => { btn.textContent = "Copy link"; }, 1600);
+});
 listen("download-progress", (e) => renderProgress(e.payload));
 window.addEventListener("DOMContentLoaded", () => {
   runScan();

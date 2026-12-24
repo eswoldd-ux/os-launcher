@@ -47,18 +47,30 @@
       <section id="download-section">
         <h2>Download an installer ISO</h2>
         <p class="hint">
-          Pulls the image straight from the official source. Files are large; an interrupted
-          download keeps a <code>.part</code> file and resumes where it left off. SHA-256 is verified when the catalog provides it.
+          Pick an OS and version. Direct ISOs stream from the official source — files are large, and an
+          interrupted download keeps a <code>.part</code> file and resumes where it left off. SHA-256 is
+          verified when the catalog provides it. Link-only entries (Windows, ChromeOS Flex) open on the
+          vendor's official page instead.
         </p>
         <div class="dl-controls">
           <label class="usb-field">Operating system
             <select id="dl-os"><option value="">— load catalog —</option></select>
+          </label>
+          <label class="usb-field">Version
+            <select id="dl-version"></select>
           </label>
           <label class="usb-field">Save to folder
             <input id="dl-dest" type="text" placeholder="Default: your Downloads folder" />
           </label>
           <button id="dl-start" class="primary">Download</button>
           <button id="dl-cancel" class="ghost" disabled>Cancel</button>
+        </div>
+        <div id="dl-external" class="dl-external" hidden>
+          <div id="dl-external-notes" class="dl-external-notes"></div>
+          <div class="dl-link-row">
+            <input id="dl-external-url" type="text" readonly />
+            <button id="dl-copy" class="ghost">Copy link</button>
+          </div>
         </div>
         <div id="dl-progress" class="dl-progress" hidden>
           <div class="dl-bar"><div id="dl-bar-fill" class="dl-bar-fill"></div></div>
@@ -94,7 +106,7 @@
     </main>
 
     <footer>
-      <span>v0.3.0 - pre-flight, catalog, bootable netboot USB &amp; ISO downloads. VM / dual-boot come later.</span>
+      <span>v0.4.0 - pre-flight, catalog with curated versions, bootable netboot USB &amp; ISO downloads. VM / dual-boot come later.</span>
     </footer>
 
     <script type="module" src="app.js"></script>

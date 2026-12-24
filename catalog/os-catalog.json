@@ -1,7 +1,7 @@
 {
   "$schema": "./schema.json",
   "version": 1,
-  "updated_at": "2026-12-21T22:30:00Z",
+  "updated_at": "2026-12-24T21:00:00Z",
   "os": [
     {
       "id": "debian-13",
@@ -28,12 +28,94 @@
         "sha256": "3770c7a54890f7574a68a8b402e553806a81d6bccfb379554caad3a9a857931e",
         "sha256_url": "https://cdimage.debian.org/debian-cd/current/amd64/iso-cd/SHA256SUMS",
         "mirrors": ["https://cdimage.debian.org/debian-cd/current/amd64/iso-cd/"]
+      },
+      "versions": [
+        {
+          "id": "13.7.0",
+          "label": "13.7.0 (archive)",
+          "iso": {
+            "url": "https://cdimage.debian.org/cdimage/archive/13.7.0/amd64/iso-cd/debian-13.7.0-amd64-netinst.iso",
+            "filename": "debian-13.7.0-amd64-netinst.iso",
+            "size_bytes": 792723456,
+            "sha256": "a7ef94ac2fb9a7fec454552abd629b7cc9d5155c886165a45649f5ce6167e355",
+            "sha256_url": "https://cdimage.debian.org/cdimage/archive/13.7.0/amd64/iso-cd/SHA256SUMS",
+            "mirrors": ["https://cdimage.debian.org/cdimage/archive/13.7.0/amd64/iso-cd/"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "debian-12",
+      "name": "Debian 12 (Bookworm)",
+      "family": "debian",
+      "description": "Previous stable Debian release, kept in the official archive. Very reliable for servers and older hardware that needs a conservative base.",
+      "homepage": "https://www.debian.org/",
+      "license": "GPL/DFSG",
+      "architectures": ["x86_64", "arm64"],
+      "requirements": {
+        "min_ram_gb": 2,
+        "recommended_ram_gb": 4,
+        "min_disk_gb": 10,
+        "min_cpu_cores": 1,
+        "uefi": "optional",
+        "secure_boot": "optional"
+      },
+      "use_cases": ["general", "server", "lightweight", "old-pc"],
+      "weight": 0.8,
+      "iso": {
+        "url": "https://cdimage.debian.org/cdimage/archive/12.13.0/amd64/iso-cd/debian-12.13.0-amd64-netinst.iso",
+        "filename": "debian-12.13.0-amd64-netinst.iso",
+        "size_bytes": 708837376,
+        "sha256": "2b880ffabe36dbe04a662a3125e5ecae4db69d0acce257dd74615bbf165ad76e",
+        "sha256_url": "https://cdimage.debian.org/cdimage/archive/12.13.0/amd64/iso-cd/SHA256SUMS",
+        "mirrors": ["https://cdimage.debian.org/cdimage/archive/12.13.0/amd64/iso-cd/"]
       }
+    },
+    {
+      "id": "ubuntu-26.04",
+      "name": "Ubuntu 26.04 LTS (Resolute)",
+      "family": "ubuntu",
+      "description": "Latest Ubuntu LTS desktop with long-term support, the newest hardware enablement and the biggest community.",
+      "homepage": "https://ubuntu.com/",
+      "license": "Mixed (GPL + Ubuntu policies)",
+      "architectures": ["x86_64", "arm64"],
+      "requirements": {
+        "min_ram_gb": 4,
+        "recommended_ram_gb": 8,
+        "min_disk_gb": 25,
+        "min_cpu_cores": 2,
+        "uefi": "recommended",
+        "secure_boot": "recommended"
+      },
+      "use_cases": ["general", "work", "gaming", "developer"],
+      "weight": 1.25,
+      "iso": {
+        "url": "https://releases.ubuntu.com/resolute/ubuntu-26.04.1-desktop-amd64.iso",
+        "filename": "ubuntu-26.04.1-desktop-amd64.iso",
+        "size_bytes": 6482409472,
+        "sha256": "601e30fbf5d97759367c632e2c33630665039b7e2158fd068403da3ccf1bda1f",
+        "sha256_url": "https://releases.ubuntu.com/resolute/SHA256SUMS",
+        "mirrors": ["https://releases.ubuntu.com/resolute/"]
+      },
+      "versions": [
+        {
+          "id": "26.04",
+          "label": "26.04 (initial release)",
+          "iso": {
+            "url": "https://releases.ubuntu.com/resolute/ubuntu-26.04-desktop-amd64.iso",
+            "filename": "ubuntu-26.04-desktop-amd64.iso",
+            "size_bytes": 6518974464,
+            "sha256": "487f87faaf547ea30e0aba4d5b53346292571256b25333a978db1692bcee9dd2",
+            "sha256_url": "https://releases.ubuntu.com/resolute/SHA256SUMS",
+            "mirrors": ["https://releases.ubuntu.com/resolute/"]
+          }
+        }
+      ]
     },
     {
       "id": "ubuntu-24.04",
       "name": "Ubuntu 24.04 LTS (Noble)",
-      "family": "debian",
+      "family": "ubuntu",
       "description": "User-friendly LTS desktop with long support, great hardware support and the biggest community.",
       "homepage": "https://ubuntu.com/",
       "license": "Mixed (GPL + Ubuntu policies)",
@@ -55,6 +137,47 @@
         "sha256": "4da4a0c9035da8e68a59a838674f403f0a54472c78a83b4fb7f78d03588f85a7",
         "sha256_url": "https://releases.ubuntu.com/noble/SHA256SUMS",
         "mirrors": ["https://releases.ubuntu.com/noble/"]
+      },
+      "versions": [
+        {
+          "id": "24.04.4",
+          "label": "24.04.4 (older point release)",
+          "iso": {
+            "url": "https://releases.ubuntu.com/noble/ubuntu-24.04.4-desktop-amd64.iso",
+            "filename": "ubuntu-24.04.4-desktop-amd64.iso",
+            "size_bytes": 6655619072,
+            "sha256": "3a4c9877b483ab46d7c3fbe165a0db275e1ae3cfe56a5657e5a47c2f99a99d1e",
+            "sha256_url": "https://releases.ubuntu.com/noble/SHA256SUMS",
+            "mirrors": ["https://releases.ubuntu.com/noble/"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ubuntu-22.04",
+      "name": "Ubuntu 22.04 LTS (Jammy)",
+      "family": "ubuntu",
+      "description": "Older Ubuntu LTS that is still supported. Lighter than current releases and a safe choice for 2012–2020 hardware.",
+      "homepage": "https://ubuntu.com/",
+      "license": "Mixed (GPL + Ubuntu policies)",
+      "architectures": ["x86_64", "arm64"],
+      "requirements": {
+        "min_ram_gb": 4,
+        "recommended_ram_gb": 8,
+        "min_disk_gb": 25,
+        "min_cpu_cores": 2,
+        "uefi": "recommended",
+        "secure_boot": "recommended"
+      },
+      "use_cases": ["general", "work", "developer", "old-pc"],
+      "weight": 0.9,
+      "iso": {
+        "url": "https://releases.ubuntu.com/jammy/ubuntu-22.04.5-desktop-amd64.iso",
+        "filename": "ubuntu-22.04.5-desktop-amd64.iso",
+        "size_bytes": 4762707968,
+        "sha256": "bfd1cee02bc4f35db939e69b934ba49a39a378797ce9aee20f6e3e3e728fefbf",
+        "sha256_url": "https://releases.ubuntu.com/jammy/SHA256SUMS",
+        "mirrors": ["https://releases.ubuntu.com/jammy/"]
       }
     },
     {
@@ -109,7 +232,33 @@
         "sha256": "f8afaefe7db7f33017f6b510526f565867b4482977c68e8b2d3b6471f274f468",
         "sha256_url": "https://archlinux.org/iso/2026.12.01/sha256sums.txt",
         "mirrors": ["https://mirror.rackspace.com/archlinux/iso/2026.12.01/", "https://geo.mirror.pkgbuild.com/iso/2026.12.01/"]
-      }
+      },
+      "versions": [
+        {
+          "id": "2026.11.01",
+          "label": "2026.11.01 (monthly snapshot)",
+          "iso": {
+            "url": "https://mirror.rackspace.com/archlinux/iso/2026.11.01/archlinux-2026.11.01-x86_64.iso",
+            "filename": "archlinux-2026.11.01-x86_64.iso",
+            "size_bytes": 1317568512,
+            "sha256": "01bcdcf01af2f7d58f2794899c834770d25c9bfc945bd092b32bb66672a4a216",
+            "sha256_url": "https://archlinux.org/iso/2026.11.01/sha256sums.txt",
+            "mirrors": ["https://mirror.rackspace.com/archlinux/iso/2026.11.01/"]
+          }
+        },
+        {
+          "id": "2026.10.01",
+          "label": "2026.10.01 (monthly snapshot)",
+          "iso": {
+            "url": "https://mirror.rackspace.com/archlinux/iso/2026.10.01/archlinux-2026.10.01-x86_64.iso",
+            "filename": "archlinux-2026.10.01-x86_64.iso",
+            "size_bytes": 1640497152,
+            "sha256": "684ded26c63240ff4a41e8c25ee84ea6da233f557364821f13d12c2b0a9059a5",
+            "sha256_url": "https://archlinux.org/iso/2026.10.01/sha256sums.txt",
+            "mirrors": ["https://mirror.rackspace.com/archlinux/iso/2026.10.01/"]
+          }
+        }
+      ]
     },
     {
       "id": "alpine-3.25",
@@ -136,7 +285,45 @@
         "sha256": "13aafcc944ad8d6a57c1ebc1b1c732f898cf7a32a093109e06c58b665d110a08",
         "sha256_url": "https://dl-cdn.alpinelinux.org/alpine/latest-stable/releases/x86_64/alpine-extended-3.25.1-x86_64.iso.sha256",
         "mirrors": ["https://dl-cdn.alpinelinux.org/alpine/latest-stable/releases/x86_64/"]
-      }
+      },
+      "versions": [
+        {
+          "id": "3.24.1",
+          "label": "3.24.1 (Extended)",
+          "iso": {
+            "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/releases/x86_64/alpine-extended-3.24.1-x86_64.iso",
+            "filename": "alpine-extended-3.24.1-x86_64.iso",
+            "size_bytes": 1455341568,
+            "sha256": "dc54e0eba94db5c493a6160ba0c3a23b185d7b36d727bc9fad0964c757d3571b",
+            "sha256_url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/releases/x86_64/alpine-extended-3.24.1-x86_64.iso.sha256",
+            "mirrors": ["https://dl-cdn.alpinelinux.org/alpine/v3.24/releases/x86_64/"]
+          }
+        },
+        {
+          "id": "3.23.1",
+          "label": "3.23.1 (Extended)",
+          "iso": {
+            "url": "https://dl-cdn.alpinelinux.org/alpine/v3.23/releases/x86_64/alpine-extended-3.23.1-x86_64.iso",
+            "filename": "alpine-extended-3.23.1-x86_64.iso",
+            "size_bytes": 1413529600,
+            "sha256": "3af05d3b585b0341d17a34fcfcab950e8aa5e11d72ef492288464e5ad70ea330",
+            "sha256_url": "https://dl-cdn.alpinelinux.org/alpine/v3.23/releases/x86_64/alpine-extended-3.23.1-x86_64.iso.sha256",
+            "mirrors": ["https://dl-cdn.alpinelinux.org/alpine/v3.23/releases/x86_64/"]
+          }
+        },
+        {
+          "id": "3.22.1",
+          "label": "3.22.1 (Extended)",
+          "iso": {
+            "url": "https://dl-cdn.alpinelinux.org/alpine/v3.22/releases/x86_64/alpine-extended-3.22.1-x86_64.iso",
+            "filename": "alpine-extended-3.22.1-x86_64.iso",
+            "size_bytes": 1169817600,
+            "sha256": "223b3bdb3102e39f478a865f6452b587cc1f679f6f78e8866c00e1f1edc52671",
+            "sha256_url": "https://dl-cdn.alpinelinux.org/alpine/v3.22/releases/x86_64/alpine-extended-3.22.1-x86_64.iso.sha256",
+            "mirrors": ["https://dl-cdn.alpinelinux.org/alpine/v3.22/releases/x86_64/"]
+          }
+        }
+      ]
     },
     {
       "id": "kali-2026.4",
@@ -163,7 +350,21 @@
         "sha256": "8ea71439566a95a8eee88ee169ecef7e2b570c96d9298ee49a891c5256980006",
         "sha256_url": "https://cdimage.kali.org/kali-2026.4/SHA256SUMS",
         "mirrors": ["https://cdimage.kali.org/kali-2026.4/"]
-      }
+      },
+      "versions": [
+        {
+          "id": "2026.3",
+          "label": "2026.3 (previous release)",
+          "iso": {
+            "url": "https://cdimage.kali.org/kali-2026.3/kali-linux-2026.3-installer-netinst-amd64.iso",
+            "filename": "kali-linux-2026.3-installer-netinst-amd64.iso",
+            "size_bytes": 746586112,
+            "sha256": "0dd3e70f2e0b092286b29355450bc79a034a13fb1d5b4bf83c297149115258cd",
+            "sha256_url": "https://cdimage.kali.org/kali-2026.3/SHA256SUMS",
+            "mirrors": ["https://cdimage.kali.org/kali-2026.3/"]
+          }
+        }
+      ]
     },
     {
       "id": "parrot-security-7.5",
@@ -190,7 +391,105 @@
         "sha256": "37336807e077fa709fb4d8db75ada9dce0316b64e0badb046d21e0e99c369f97",
         "sha256_url": "https://download.parrotsec.org/parrot/iso/7.5/signed-hashes.txt",
         "mirrors": ["https://download.parrotsec.org/parrot/iso/7.5/"]
-      }
+      },
+      "versions": [
+        {
+          "id": "7.4",
+          "label": "7.4 (previous release)",
+          "iso": {
+            "url": "https://download.parrotsec.org/parrot/iso/7.4/Parrot-security-7.4_amd64.iso",
+            "filename": "Parrot-security-7.4_amd64.iso",
+            "size_bytes": 8682078208,
+            "sha256": "ca241282068701f481d96487dcd1af788bd897cd586ceb38ee16f61e387aa291",
+            "sha256_url": "https://download.parrotsec.org/parrot/iso/7.4/signed-hashes.txt",
+            "mirrors": ["https://download.parrotsec.org/parrot/iso/7.4/"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "chromeos-flex",
+      "name": "ChromeOS Flex",
+      "family": "chromeos",
+      "description": "Google's cloud-first desktop for repurposing PCs and Macs. Fast boot, automatic updates, runs Chrome and Linux apps; not a general-purpose installer ISO.",
+      "homepage": "https://chromeos.google/products/chromeos-flex/",
+      "license": "Proprietary",
+      "architectures": ["x86_64"],
+      "requirements": {
+        "min_ram_gb": 4,
+        "recommended_ram_gb": 8,
+        "min_disk_gb": 16,
+        "min_cpu_cores": 2,
+        "uefi": "optional",
+        "secure_boot": "optional"
+      },
+      "use_cases": ["general", "work", "lightweight", "old-pc"],
+      "weight": 0.5,
+      "download_page": "https://chromeos.google/products/chromeos-flex/",
+      "notes": "Official Google page. ChromeOS Flex ships as a recovery image (not an ISO) that you write to USB with Google's Chromebook Recovery Utility — there is no direct ISO URL or SHA-256 for in-app download."
+    },
+    {
+      "id": "windows-11",
+      "name": "Windows 11",
+      "family": "windows",
+      "description": "Microsoft's current desktop OS. Needs a 64-bit CPU, 4 GB RAM, 64 GB storage, UEFI + Secure Boot and TPM 2.0 on most PCs.",
+      "homepage": "https://www.microsoft.com/windows/windows-11",
+      "license": "Proprietary",
+      "architectures": ["x86_64"],
+      "requirements": {
+        "min_ram_gb": 4,
+        "recommended_ram_gb": 8,
+        "min_disk_gb": 64,
+        "min_cpu_cores": 2,
+        "uefi": "required",
+        "secure_boot": "recommended"
+      },
+      "use_cases": ["general", "work", "gaming", "developer"],
+      "weight": 0.6,
+      "download_page": "https://www.microsoft.com/software-download/windows11",
+      "notes": "Official Microsoft download page. Microsoft publishes no stable direct ISO URL or per-file SHA-256 — the ISO is created in a browser with the Media Creation Tool. Copy this URL into your browser."
+    },
+    {
+      "id": "windows-10",
+      "name": "Windows 10",
+      "family": "windows",
+      "description": "Microsoft's previous desktop OS, useful for older PCs and software compatibility. Standard support ended in October 2025.",
+      "homepage": "https://www.microsoft.com/windows/windows-10",
+      "license": "Proprietary",
+      "architectures": ["x86_64"],
+      "requirements": {
+        "min_ram_gb": 2,
+        "recommended_ram_gb": 4,
+        "min_disk_gb": 32,
+        "min_cpu_cores": 1,
+        "uefi": "recommended",
+        "secure_boot": "optional"
+      },
+      "use_cases": ["general", "work", "gaming", "old-pc"],
+      "weight": 0.5,
+      "download_page": "https://www.microsoft.com/en-us/software-download/windows10",
+      "notes": "Official Microsoft download page (Media Creation Tool). No stable direct ISO URL or SHA-256 is published, so in-app download is not available. Standard support ended October 2025."
+    },
+    {
+      "id": "windows-server-2025",
+      "name": "Windows Server 2025 (Evaluation)",
+      "family": "windows",
+      "description": "Microsoft's server OS, available as a 180-day evaluation ISO from the official Evaluation Center.",
+      "homepage": "https://www.microsoft.com/windows-server",
+      "license": "Proprietary (evaluation)",
+      "architectures": ["x86_64"],
+      "requirements": {
+        "min_ram_gb": 2,
+        "recommended_ram_gb": 8,
+        "min_disk_gb": 32,
+        "min_cpu_cores": 2,
+        "uefi": "recommended",
+        "secure_boot": "optional"
+      },
+      "use_cases": ["server"],
+      "weight": 0.5,
+      "download_page": "https://www.microsoft.com/en-us/evalcenter/evaluate-windows-server-2025",
+      "notes": "Official Microsoft Evaluation Center page. Registration and browser download are required; there is no stable direct ISO URL or SHA-256 for in-app download."
     }
   ]
 }
