@@ -18,7 +18,7 @@ jobs:
             args: ""
           - platform: windows-latest
             args: ""
-          - platform: macos-latest
+          - platform: macos-15-intel
             args: "--target universal-apple-darwin"
             targets: "aarch64-apple-darwin,x86_64-apple-darwin"
     runs-on: ${{ matrix.platform }}
