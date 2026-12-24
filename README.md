@@ -6,13 +6,16 @@ and verified downloads directly from official mirrors.
 - **Stack:** Rust + Tauri v2 (single portable binary, ~5–15 MB), plain HTML/CSS/JS UI.
 - **License:** MIT.
 
-## What works today (v0.1)
+## What works today (v0.2)
 - `catalog/os-catalog.json` — starter catalog (Debian 13, Ubuntu 24.04 LTS, Fedora 43, Arch, Alpine)
   with hardware requirements, use cases and official ISO URLs + SHA256.
+- **Pre-flight check**: internet, free disk, RAM, CPU architecture/cores, GPU, UEFI/BIOS,
+  Secure Boot → checks list + ranked OS recommendations.
+- **Bootable netboot USB** — turn a ~2 MiB USB stick into a menu that boots a PC and
+  downloads an installer over the internet (wired Ethernet). BIOS + UEFI image and a
+  Secure Boot (UEFI) image; see [netboot/README.md](netboot/README.md).
 - `scripts/healthcheck.py` — catalog validation + live HTTP HEAD + SHA256SUMS comparison
   (also in `scripts/healthcheck.Dockerfile` for Alpine and `.github/workflows/healthcheck.yml`).
-- Tauri skeleton with a working **pre-flight check**: internet, free disk, RAM, CPU
-  architecture/cores, GPU, UEFI/BIOS, Secure Boot → checks list + ranked OS recommendations.
 
 ## Download & releases
 
@@ -28,8 +31,8 @@ Releases are built automatically from `v*` tags by `.github/workflows/release.ym
 (Tauri build matrix: Ubuntu 22.04, Windows, macOS universal).
 
 ## Roadmap
-- **v0.2:** downloads with pause/resume, SHA256 verification, bootable USB writer, VM test,
-  dual-boot prep.
+- **v0.2:** ✅ bootable netboot USB writer. Next: downloads with pause/resume + SHA256
+  verification, VM test, dual-boot prep.
 - **Later:** modular AI-OS layer (Core, Policy Engine, Profiles, AI orchestrator) — see
   [docs/architecture.md](docs/architecture.md).
 
@@ -52,8 +55,9 @@ cargo tauri dev      # or: cargo tauri build
 
 ```
 catalog/            os-catalog.json + schema.json
-scripts/            healthcheck.py + Dockerfile
-src-tauri/          Rust backend (preflight, catalog, recommend)
+netboot/            os-launcher.ipxe menu + README (bootable USB images)
+scripts/            healthcheck.py + Dockerfile + build-netboot-images.sh
+src-tauri/          Rust backend (preflight, catalog, recommend, usb)
 ui/                 frontend (index.html, style.css, app.js)
 .github/workflows/  CI (catalog-healthcheck, ci) + release build (release.yml)
 docs/               architecture.md

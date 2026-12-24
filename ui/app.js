@@ -1,10 +1,16 @@
-// os-launcher UI (v0.1) — plain ES module, no framework.
+// os-launcher UI — plain ES module, no framework.
 // Talks to the Rust backend via Tauri's invoke().
 const { invoke } = window.__TAURI__.core;
 
 const $ = (id) => document.getElementById(id);
 const fmtGb = (n) => (Math.round(n * 10) / 10).toFixed(1) + " GB";
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+// Keep in sync with the backend's ImageVariant::note().
+const VARIANT_NOTES = {
+  standard: "Boots on Legacy BIOS and UEFI. The target PC needs Secure Boot disabled (the bootloader is unsigned).",
+  secureboot: "UEFI only. Uses the iPXE project's signed bootloaders, so it works with Secure Boot enabled or disabled.",
+};
 
 function renderSummary(hw) {
   const bestDisk = (hw.disks || []).reduce((a, b) => (b.free_gb > (a?.free_gb ?? -1) ? b : a), null);
@@ -70,6 +76,79 @@ async function runScan() {
   }
 }
 
+// ---------------- bootable netboot USB ----------------
+
+function showUsbStatus(kind, msg) {
+  const el = $("usb-status");
+  el.hidden = false;
+  el.className = "usb-status " + kind;
+  el.textContent = msg;
+}
+
+function updateUsbCreateEnabled() {
+  $("usb-create").disabled = !$("usb-drive").value;
+}
+
+function updateUsbVariantNote() {
+  $("usb-variant-note").textContent = VARIANT_NOTES[$("usb-variant").value] || "";
+}
+
+async function refreshUsbDrives() {
+  const sel = $("usb-drive");
+  let drives = [];
+  try {
+    drives = await invoke("list_usb_drives");
+  } catch (err) {
+    drives = [];
+    showUsbStatus("error", String(err));
+  }
+  const prev = sel.value;
+  sel.innerHTML = "";
+  if (!drives.length) {
+    sel.innerHTML = '<option value="">— no removable drive detected —</option>';
+  } else {
+    for (const d of drives) {
+      const gb = (d.size_bytes / 1073741824).toFixed(1);
+      const opt = document.createElement("option");
+      opt.value = d.device;
+      opt.textContent = `${d.name} · ${gb} GB · ${d.device}${d.mounted ? " (mounted)" : ""}`;
+      sel.appendChild(opt);
+    }
+    if ([...sel.options].some((o) => o.value === prev)) sel.value = prev;
+  }
+  updateUsbCreateEnabled();
+}
+
+async function createUsb() {
+  const device = $("usb-drive").value;
+  const variant = $("usb-variant").value;
+  if (!device) return;
+  const ok = window.confirm(
+    `This ERASES the entire USB stick ${device} and writes the os-launcher netboot image.\n\n` +
+    "The stick stays tiny; the target PC downloads the OS installer over wired Ethernet at boot.\n\nContinue?"
+  );
+  if (!ok) return;
+  const btn = $("usb-create");
+  btn.disabled = true;
+  showUsbStatus("info", `Writing image to ${device} — this usually takes a few seconds…`);
+  try {
+    const report = await invoke("create_bootable_usb", { device, variant, confirm: true });
+    showUsbStatus("ok", "✓ " + report.detail);
+  } catch (err) {
+    showUsbStatus("error", "✗ " + String(err));
+  } finally {
+    updateUsbCreateEnabled();
+  }
+}
+
 $("rescan").addEventListener("click", runScan);
 $("use-case").addEventListener("change", runScan);
-window.addEventListener("DOMContentLoaded", runScan);
+$("usb-refresh").addEventListener("click", refreshUsbDrives);
+$("usb-drive").addEventListener("change", updateUsbCreateEnabled);
+$("usb-variant").addEventListener("change", updateUsbVariantNote);
+$("usb-create").addEventListener("click", createUsb);
+window.addEventListener("DOMContentLoaded", () => {
+  runScan();
+  updateUsbVariantNote();
+  refreshUsbDrives();
+});

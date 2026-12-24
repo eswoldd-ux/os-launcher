@@ -67,8 +67,12 @@ jobs:
           releaseBody: |
             ## os-launcher v__VERSION__
 
-            Pre-flight hardware check and hardware-aware OS recommendations (v0.1).
+            Pre-flight hardware check, hardware-aware OS recommendations, and a
+            **bootable netboot USB** writer.
 
+            - **Bootable netboot USB:** turn a ~2 MiB stick into a boot menu that
+              downloads an installer over the internet (wired Ethernet). Ships a
+              BIOS + UEFI image and a Secure Boot (UEFI) image.
             - **Windows (x64):** `.msi` / NSIS `.exe` installer (unsigned — SmartScreen may warn)
             - **Linux (x86_64):** `.deb`, `.rpm`, `.AppImage`
             - **macOS (universal):** `.dmg` (Apple Silicon + Intel, unsigned)

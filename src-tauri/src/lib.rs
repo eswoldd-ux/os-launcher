@@ -1,10 +1,14 @@
-//! os-launcher v0.1 — Tauri backend.
+//! os-launcher — Tauri backend.
 //!
-//! Exposes two commands to the UI:
+//! Exposes these commands to the UI:
 //!   * `preflight()` — automatic hardware + environment check
 //!     (internet, free disk, RAM, CPU architecture/cores, GPU, UEFI/BIOS, Secure Boot)
 //!   * `get_catalog()` — the bundled `catalog/os-catalog.json`
 //!   * `recommend(hw)` — scores catalog entries against the hardware profile
+//!   * `list_usb_drives()` / `create_bootable_usb()` — write the small netboot
+//!     USB image (see the `usb` module) to a removable stick
+
+mod usb;
 
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
@@ -526,7 +530,13 @@ async fn recommend(use_case: String, hw: Option<PreflightReport>) -> Result<Vec<
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![preflight, get_catalog, recommend])
+        .invoke_handler(tauri::generate_handler![
+            preflight,
+            get_catalog,
+            recommend,
+            usb::list_usb_drives,
+            usb::create_bootable_usb
+        ])
         .run(tauri::generate_context!())
         .expect("error while running os-launcher");
 }

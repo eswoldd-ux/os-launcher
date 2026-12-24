@@ -1,6 +1,6 @@
 [package]
 name = "os-launcher"
-version = "0.1.0"
+version = "0.2.0"
 description = "Lightweight cross-platform OS launcher: hardware check, smart OS recommendations and verified downloads"
 authors = ["eskil"]
 license = "MIT"

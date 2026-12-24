@@ -1,0 +1,189 @@
+#!ipxe
+#
+# os-launcher netboot menu — powered by the netboot.xyz 3.0.3 menus + iPXE.
+#
+# This script is stored as /autoexec.ipxe inside the os-launcher bootable USB
+# images. The images ship the *generic* iPXE v2.0.0 bootloaders (which carry no
+# embedded menu of their own), so at boot iPXE loads this file automatically:
+#   - Legacy BIOS: syslinux loads ipxe.lkrn with "initrd=autoexec.ipxe".
+#   - UEFI:        EFI/BOOT/BOOTX64.EFI picks up /autoexec.ipxe (efi_autoexec).
+# It brings up the network via DHCP, shows the menu below, and chains the
+# official netboot.xyz distro menus. Choosing an installer downloads its
+# kernel, initrd and packages over the internet.
+#
+# Wired Ethernet is required at boot; iPXE does not support Wi-Fi.
+#
+
+set esc:hex 1b
+set bold ${esc:string}[1m
+set boldoff ${esc:string}[22m
+set fg_gre ${esc:string}[32m
+set fg_cya ${esc:string}[36m
+set fg_whi ${esc:string}[37m
+set site_name os-launcher
+set version 3.0.3
+set boot_domain boot.netboot.xyz/3.0.3
+# The generic iPXE bootloaders shipped on the USB are built without TLS, so we
+# use plain HTTP. boot.netboot.xyz serves identical content over HTTP (no
+# redirect), and the distro mirrors/packages are fetched over HTTP anyway.
+set conn_type http
+
+:start
+echo ${bold}${fg_gre}os-launcher${fg_whi} netboot — select an operating system to install${boldoff}
+echo Powered by netboot.xyz v${version} / iPXE. The target PC needs internet (wired Ethernet).
+echo
+prompt --key m --timeout 4000 Press ${bold}m${boldoff} for network/failsafe options, or wait to continue... && goto failsafe || goto dhcp
+
+:dhcp
+echo
+echo Bringing up network (DHCP)...
+dhcp || goto netconfig
+goto network_up
+
+:network_up
+cpuid --ext 29 && set arch x86_64 || set arch i386
+set space:hex 20:20
+set space ${space:string}
+set cls:hex 1b:5b:4a
+set cls ${cls:string}
+# Mirror settings + menu flags used by the upstream netboot.xyz distro menus.
+chain --autofree --timeout 10000 ${conn_type}://${boot_domain}/boot.cfg || goto mirror_fallback
+
+:menu
+clear menu
+echo ${bold}${fg_gre}os-launcher${fg_whi} netboot v${version}${boldoff} — choose an OS installer
+echo Downloads live over the internet: wired Ethernet required, Wi-Fi is not supported at boot.
+echo
+menu os-launcher netboot — choose an operating system
+item --gap Quick installers (official netboot menus)
+item debian ${space} Debian 13 (Trixie) — netboot installer
+item ubuntu ${space} Ubuntu 24.04 LTS — netboot installer
+item fedora ${space} Fedora Workstation 43 — netboot installer
+item archlinux ${space} Arch Linux — netboot installer
+item alpinelinux ${space} Alpine Linux — netboot installer
+item --gap More
+item fullmenu ${space} netboot.xyz full menu (all distros, live CDs, tools)
+item netinfo ${space} Show network configuration
+item netconfig ${space} Manual network configuration (static IP)
+item shell ${space} iPXE shell (advanced)
+item local ${space} Boot from local disk
+item reboot ${space} Reboot computer
+choose oslauncher_choice || goto local
+echo ${cls}
+goto ${oslauncher_choice}
+
+:debian
+set target debian
+goto run_target
+
+:ubuntu
+set target ubuntu
+goto run_target
+
+:fedora
+set target fedora
+goto run_target
+
+:archlinux
+set target archlinux
+goto run_target
+
+:alpinelinux
+set target alpinelinux
+goto run_target
+
+:run_target
+echo Loading ${target} installer menu over the internet...
+imgfree
+set menu ${target}
+# Chain the official netboot.xyz distro menu; it reads the mirror/global
+# variables that boot.cfg set above plus arch/space/cls/menu from here.
+chain --autofree --timeout 20000 ${conn_type}://${boot_domain}/${target}.ipxe || goto chain_failed
+clear menu
+goto menu
+
+:fullmenu
+clear menu
+echo Loading full netboot.xyz menu...
+chain --autofree --timeout 15000 ${conn_type}://${boot_domain}/menu.ipxe || goto chain_failed
+clear menu
+goto menu
+
+:mirror_fallback
+echo WARNING: could not fetch netboot.xyz mirror config (boot.cfg).
+echo Using built-in fallback mirrors; some options in the full menu may not work.
+set sigs_enabled false
+set debian_mirror http://deb.debian.org
+set debian_base_dir debian
+set ubuntu_mirror http://archive.ubuntu.com
+set ubuntu_base_dir ubuntu
+set fedora_mirror http://mirrors.kernel.org
+set fedora_base_dir fedora
+set archlinux_mirror mirrors.kernel.org
+set archlinux_base_dir archlinux
+set alpinelinux_mirror http://dl-cdn.alpinelinux.org
+set alpinelinux_base_dir alpine
+set live_endpoint https://github.com/netbootxyz
+set memdisk http://${boot_domain}/memdisk
+set boot_timeout 300000
+goto menu
+
+:chain_failed
+echo
+echo Failed to load the menu from ${boot_domain}. Check the network connection.
+prompt Press any key to return to the menu...
+clear menu
+goto menu
+
+:netinfo
+echo
+echo Network configuration:
+ifstat
+echo
+echo IP: ${ip}  Gateway: ${gateway}  DNS: ${dns}
+prompt Press any key to return to the menu...
+clear menu
+goto menu
+
+:shell
+echo Type "exit" to return to the os-launcher menu.
+shell
+clear menu
+goto menu
+
+:local
+echo Booting from local disk...
+exit
+
+:reboot
+reboot
+
+:failsafe
+clear menu
+menu os-launcher netboot — network & failsafe options
+item retry ${space} Continue to os-launcher menu
+item netconfig ${space} Manual network configuration (static IP)
+item netinfo ${space} Show network configuration
+item shell ${space} iPXE shell (advanced)
+item local ${space} Boot from local disk
+item reboot ${space} Reboot computer
+choose failsafe_choice || goto local
+echo ${cls}
+goto ${failsafe_choice}
+
+:retry
+goto start
+
+:netconfig
+echo Network Configuration:
+echo Available interfaces...
+ifstat
+imgfree
+echo -n Set network interface number [0 for net0, defaults to 0]: ${} && read net
+isset ${net} || set net 0
+echo -n IP: && read net${net}/ip
+echo -n Subnet mask: && read net${net}/netmask
+echo -n Gateway: && read net${net}/gateway
+echo -n DNS: && read dns
+ifopen net${net}
+goto network_up

@@ -1,0 +1,2 @@
+29585c0045e82ad7d90483bd267b3512b87c2a3c1cd7fdfaabf53bc4ddfb6064  os-launcher-netboot.img
+fc4b850f8629fe1ab945eb41817cbcd47d180ac4669bec2bcffce6f6862d1f7e  os-launcher-netboot-sb.img

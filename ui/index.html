@@ -43,10 +43,36 @@
         <p class="hint" id="rec-hint"></p>
         <div id="recommendations" class="grid"></div>
       </section>
+
+      <section id="usb-section">
+        <h2>Bootable netboot USB</h2>
+        <p class="hint">
+          Make a tiny (~2&nbsp;MB) USB stick that boots a PC and downloads an installer over the internet.
+          The target PC needs <strong>wired Ethernet</strong> at boot — iPXE has no Wi-Fi. The stick holds
+          only the bootloader; nothing is pre-downloaded.
+        </p>
+        <div class="usb-controls">
+          <label class="usb-field">USB stick
+            <select id="usb-drive"><option value="">— no removable drive detected —</option></select>
+          </label>
+          <button id="usb-refresh" class="ghost" title="Rescan for removable drives">⟳ Refresh</button>
+          <label class="usb-field">Image
+            <select id="usb-variant">
+              <option value="standard">Standard — BIOS + UEFI</option>
+              <option value="secureboot">Secure Boot — UEFI only</option>
+            </select>
+          </label>
+          <button id="usb-create" class="primary" disabled>Create bootable USB…</button>
+        </div>
+        <p class="hint" id="usb-variant-note"></p>
+        <div id="usb-status" class="usb-status" hidden></div>
+        <p class="usb-warn">⚠ Writing erases the <strong>entire</strong> selected stick. Only removable USB
+          media is ever listed — your system disk is excluded.</p>
+      </section>
     </main>
 
     <footer>
-      <span>v0.1.0 — pre-flight &amp; catalog only. Downloads/USB/VM come in v0.2.</span>
+      <span>v0.2.0 — pre-flight, catalog &amp; bootable netboot USB. Verified downloads / VM / dual-boot come later.</span>
     </footer>
 
     <script type="module" src="app.js"></script>
